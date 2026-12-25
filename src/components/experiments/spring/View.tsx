@@ -1,15 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   colorOf,
   extract,
@@ -453,7 +445,11 @@ function Shown({ view, onClear }: { view: View; onClear: () => void }) {
   const siteDark = useSiteDark();
   const [picked, setPicked] = useState<string | null>(null);
   // A theme change on the site picks the matching mode again.
-  useEffect(() => setPicked(null), [siteDark, view]);
+  const [pickedFor, setPickedFor] = useState({ siteDark, view });
+  if (pickedFor.siteDark !== siteDark || pickedFor.view !== view) {
+    setPickedFor({ siteDark, view });
+    setPicked(null);
+  }
   const fallback = defaultMode(view.modes, siteDark);
   const mode = picked && view.modes.includes(picked) ? picked : fallback;
   const [format, setFormat] = useState<ColorFormat>("oklch");
@@ -463,19 +459,11 @@ function Shown({ view, onClear }: { view: View; onClear: () => void }) {
   const names = Object.keys(view.tokens);
   const byKind = (k: string) => names.filter((n) => sorted.kinds.get(n) === k);
 
-  const [m, setM] = useState<Measured>({ colors: new Map(), px: new Map() });
-  // Before paint, so colors never flash through "Other" first.
-  useLayoutEffect(() => {
-    const colorish = names.filter((n) => {
-      const k = sorted.kinds.get(n);
-      return k === "color" || k === "other";
-    });
-    const lengths = names.filter((n) => {
-      const k = sorted.kinds.get(n);
-      return k === "size" || k === "space";
-    });
-    setM(measure(view, mode, colorish, lengths));
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- names follows view
+  // In the render, so colors never flash through "Other" first. A system only shows in the browser.
+  const m = useMemo(() => {
+    const ofKind = (...kinds: string[]) =>
+      Object.keys(view.tokens).filter((n) => kinds.includes(sorted.kinds.get(n) ?? ""));
+    return measure(view, mode, ofKind("color", "other"), ofKind("size", "space"));
   }, [view, mode, sorted]);
 
   // The visitor's tokens for this mode, prefixed, on one wrapper: samples read var(--sv-*).

@@ -795,6 +795,15 @@ Corners are ${isRound}: ${Object.entries(sys.shape.radius)
       ", ",
     )}, full for pills. Controls use \`md\`, cards \`lg\`, dialogs \`xl\`. **Nested corners:** inner radius = outer radius − padding, never the same radius inside and out.
 
+## Motion
+
+Durations: ${Object.entries(sys.motion.duration)
+    .filter(([k]) => k !== "instant")
+    .map(([k, v]) => `${k} ${v}ms`)
+    .join(
+      ", ",
+    )}. Enter with \`--ease-out\`, move on screen with \`--ease-in-out\`, use \`--ease-spring\` with \`--duration-spring\` for things the user drags or toggles. Animate only transform and opacity. Under \`prefers-reduced-motion\`, durations drop to 0.
+
 ## Components
 
 Built with **${comp.name}** (${comp.url}). Icons: **${icon.name}** only${icon.strokeAware ? `, ${stroke}px stroke to match ${T.body!.weight} weight text` : ""}, sized to the text they sit beside (16px with body, 20px with h3). Styling: **${STYLING[sys.stack.styling].name}**.
@@ -804,15 +813,6 @@ Built with **${comp.name}** (${comp.url}). Icons: **${icon.name}** only${icon.st
 - **Input:** \`bg\` fill, \`border\` edge, \`border-strong\` on hover, \`ring\` on focus (2px, offset 2px); placeholder \`text-muted\`; error \`danger\` border with \`danger-text\` message.
 - **Card:** \`bg-subtle\`, \`border-subtle\` edge, \`lg\` radius, ${sys.space.gutter}px padding.
 - **Badge:** \`primary-subtle\` with \`primary-text\`; status badges use \`<status>-subtle\` with \`<status>-text\`.
-
-## Motion
-
-Durations: ${Object.entries(sys.motion.duration)
-    .filter(([k]) => k !== "instant")
-    .map(([k, v]) => `${k} ${v}ms`)
-    .join(
-      ", ",
-    )}. Enter with \`--ease-out\`, move on screen with \`--ease-in-out\`, use \`--ease-spring\` with \`--duration-spring\` for things the user drags or toggles. Animate only transform and opacity. Under \`prefers-reduced-motion\`, durations drop to 0.
 
 ## Do's and Don'ts
 

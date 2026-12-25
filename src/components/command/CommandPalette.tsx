@@ -72,7 +72,7 @@ export default function CommandPalette({
   // Base UI keeps the highlight while items stay the same objects, so only the labels feed it.
   const runs = new Map(rows.map((row) => [row.label, row]));
   const key = rows.map((row) => `${row.group}:${row.label}`).join("|");
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  // oxlint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies
   const items = useMemo(() => rows.map(({ label, group }) => ({ label, group })), [key]);
   const [query, setQuery] = useState("");
   // One filter for the list and the live count, so "résumé" both shows and announces Resume.
@@ -81,15 +81,14 @@ export default function CommandPalette({
   const shown = q ? items.filter((item) => contains(item.label, q)) : items;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const choose = (label: string) => {
+  const choose = (label: string, pressedAt: number) => {
     const row = runs.get(label);
     if (!row) return;
     onOpenChange(false);
     setQuery("");
     // Enter and clicks on a row: tap, unless the row made its own sound.
-    const before = performance.now();
     row.run();
-    if (!playedSince(before)) sound.play("tap");
+    if (!playedSince(pressedAt)) sound.play("tap");
   };
 
   return (
@@ -130,7 +129,7 @@ export default function CommandPalette({
                   key={`${item.group}:${item.label}`}
                   value={item}
                   className="palette__item"
-                  onClick={() => choose(item.label)}
+                  onClick={(event) => choose(item.label, event.timeStamp)}
                 >
                   <span>{item.label}</span>
                   <span className="palette__group">{item.group}</span>
