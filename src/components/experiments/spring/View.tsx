@@ -453,7 +453,11 @@ function Shown({ view, onClear }: { view: View; onClear: () => void }) {
   const siteDark = useSiteDark();
   const [picked, setPicked] = useState<string | null>(null);
   // A theme change on the site picks the matching mode again.
-  useEffect(() => setPicked(null), [siteDark, view]);
+  const [pickedFor, setPickedFor] = useState({ siteDark, view });
+  if (pickedFor.siteDark !== siteDark || pickedFor.view !== view) {
+    setPickedFor({ siteDark, view });
+    setPicked(null);
+  }
   const fallback = defaultMode(view.modes, siteDark);
   const mode = picked && view.modes.includes(picked) ? picked : fallback;
   const [format, setFormat] = useState<ColorFormat>("oklch");
@@ -466,16 +470,10 @@ function Shown({ view, onClear }: { view: View; onClear: () => void }) {
   const [m, setM] = useState<Measured>({ colors: new Map(), px: new Map() });
   // Before paint, so colors never flash through "Other" first.
   useLayoutEffect(() => {
-    const colorish = names.filter((n) => {
-      const k = sorted.kinds.get(n);
-      return k === "color" || k === "other";
-    });
-    const lengths = names.filter((n) => {
-      const k = sorted.kinds.get(n);
-      return k === "size" || k === "space";
-    });
-    setM(measure(view, mode, colorish, lengths));
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- names follows view
+    const ofKind = (...kinds: string[]) =>
+      Object.keys(view.tokens).filter((n) => kinds.includes(sorted.kinds.get(n) ?? ""));
+    // oxlint-disable-next-line react/set-state-in-effect -- reads computed styles, which only the DOM has
+    setM(measure(view, mode, ofKind("color", "other"), ofKind("size", "space")));
   }, [view, mode, sorted]);
 
   // The visitor's tokens for this mode, prefixed, on one wrapper: samples read var(--sv-*).

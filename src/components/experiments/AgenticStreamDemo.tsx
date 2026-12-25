@@ -128,7 +128,6 @@ export function AgenticStreamDemo() {
   const stopRef = useRef<HTMLButtonElement>(null);
 
   // One timer per visible step: `shown` is a dependency so each step re-arms it.
-  // oxlint-disable-next-line react/exhaustive-deps
   useEffect(() => {
     if (state.status !== "running") return;
     const timer = window.setTimeout(() => {
@@ -136,6 +135,7 @@ export function AgenticStreamDemo() {
       play("tick");
     }, STEP_DELAY_MS);
     return () => window.clearTimeout(timer);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [state.status, state.shown, play]);
 
   useEffect(() => {

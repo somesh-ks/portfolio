@@ -51,13 +51,13 @@ export function RoycWhiteLabelSwitcher() {
   const { play } = useSound();
 
   // Measure after each brand commit; `brand` is the trigger, not a value read here.
-  // oxlint-disable-next-line react/exhaustive-deps
   useLayoutEffect(() => {
     if (!started.current || !card.current) return;
     // Force style + layout so the number covers the real re-theme cost.
     card.current.getBoundingClientRect();
     setElapsed(performance.now() - started.current);
     started.current = 0;
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [brand]);
 
   return (
