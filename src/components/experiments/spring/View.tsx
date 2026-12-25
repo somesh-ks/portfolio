@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   colorOf,
   extract,
@@ -459,11 +467,13 @@ function Shown({ view, onClear }: { view: View; onClear: () => void }) {
   const names = Object.keys(view.tokens);
   const byKind = (k: string) => names.filter((n) => sorted.kinds.get(n) === k);
 
-  // In the render, so colors never flash through "Other" first. A system only shows in the browser.
-  const m = useMemo(() => {
+  const [m, setM] = useState<Measured>({ colors: new Map(), px: new Map() });
+  // Before paint, so colors never flash through "Other" first.
+  useLayoutEffect(() => {
     const ofKind = (...kinds: string[]) =>
       Object.keys(view.tokens).filter((n) => kinds.includes(sorted.kinds.get(n) ?? ""));
-    return measure(view, mode, ofKind("color", "other"), ofKind("size", "space"));
+    // oxlint-disable-next-line react/set-state-in-effect -- reads computed styles, which only the DOM has
+    setM(measure(view, mode, ofKind("color", "other"), ofKind("size", "space")));
   }, [view, mode, sorted]);
 
   // The visitor's tokens for this mode, prefixed, on one wrapper: samples read var(--sv-*).
